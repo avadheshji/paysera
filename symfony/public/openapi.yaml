@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info:
+  title: Funds Transfer API
+  version: 1.0.0
+paths:
+  /api/transfers:
+    post:
+      summary: Transfer funds between accounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '201':
+          description: Transfer completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '400':
+          description: Validation error
+        '409':
+          description: Conflict (insufficient funds or lock)
+        '500':
+          description: Server error
+components:
+  schemas:
+    TransferRequest:
+      type: object
+      required: [from_account, to_account, amount]
+      properties:
+        from_account:
+          type: string
+          maxLength: 64
+        to_account:
+          type: string
+          maxLength: 64
+        amount:
+          type: string
+          pattern: '^\d+(\.\d{1,2})?$'
+          example: "10.50"
+    TransferResponse:
+      type: object
+      properties:
+        reference:
+          type: string
+        from_account:
+          type: string
+        to_account:
+          type: string
+        amount_cents:
+          type: integer
+        status:
+          type: string
+
